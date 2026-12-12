@@ -104,6 +104,17 @@ class ParticipantWindow(QMainWindow):
             self.toggle_fullscreen()
             event.accept()
             return
+        if key == Qt.Key_Left:
+            self.show_poster()
+            event.accept()
+            return
+        if key == Qt.Key_Right:
+            if self._stack.currentWidget() is self.poster_screen:
+                self.poster_clicked.emit()
+            else:
+                self.show_timer()
+            event.accept()
+            return
         if key == Qt.Key_Escape and self.isFullScreen():
             self.showNormal()
             event.accept()
@@ -477,6 +488,22 @@ class MainWindow(QMainWindow):
 
         if key == Qt.Key_F11:
             self.toggle_fullscreen()
+            event.accept()
+            return
+
+        focused = QApplication.focusWidget()
+        is_typing = focused is self.organizer_screen._custom_input
+
+        if not is_typing and key == Qt.Key_Left:
+            self.go_to_poster()
+            event.accept()
+            return
+
+        if not is_typing and key == Qt.Key_Right:
+            if current is self.poster_screen:
+                self.on_poster_clicked()
+            else:
+                self.go_to_timer_from_organizer()
             event.accept()
             return
 

@@ -536,6 +536,22 @@
     const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
     if (isTyping) return;
 
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goToPoster();
+      return;
+    }
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      if (currentPage === "poster") {
+        openTimerFromPoster();
+      } else {
+        showTimerScreen();
+      }
+      return;
+    }
+
     if (e.key === "f" || e.key === "F") {
       e.preventDefault();
       toggleFullscreen();

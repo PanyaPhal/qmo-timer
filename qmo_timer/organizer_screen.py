@@ -526,8 +526,8 @@ class OrganizerScreen(QWidget):
             f"color: {ORG_TEXT_PRIMARY}; font-size: 12px; font-weight: 700; background: transparent;"
         )
         sc_body = QLabel(
-            "Space: Pause / Resume   ·   R: Reset (with confirmation)\n"
-            "Esc: Exit Fullscreen / Return to Organizer   ·   F11: Fullscreen"
+            "Space: Play / Pause / Resume   ·   R: Reset (with confirmation)\n"
+            "←: Poster Page   ·   →: Timer Page   ·   Esc: Organizer   ·   F11: Fullscreen"
         )
         sc_body.setStyleSheet(
             f"color: {ORG_TEXT_SECONDARY}; font-size: 11.5px; background: transparent;"
