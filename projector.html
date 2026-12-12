@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QMO 2026 — Participant Projector Display</title>
+  <title>QMO 2026 — Second Monitor Display</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Montserrat:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="web/styles.css" />
+  <link rel="stylesheet" href="web/styles.css?v=5" />
 </head>
 <body>
   <!-- Participant-Only Poster View -->
@@ -44,6 +44,7 @@
     <div class="poster-main">
       <div class="poster-title">QUANTUM MATHEMATICS OLYMPIAD 2026</div>
       <div id="proj-poster-category" class="poster-category">CATEGORY A</div>
+      <div id="proj-poster-grade" class="poster-grade">GRADE 1–2</div>
       <div class="poster-accent-rule" aria-hidden="true"></div>
       <div id="proj-poster-duration" class="poster-duration">TIME LIMIT: 75 MINUTES</div>
       <div class="poster-date">13 DECEMBER 2026</div>
@@ -62,7 +63,7 @@
     </div>
   </section>
 
-  <script src="web/shared.js"></script>
+  <script src="web/shared.js?v=5"></script>
   <script>
     (function () {
       "use strict";
@@ -71,6 +72,7 @@
       const posterEl = document.getElementById("proj-poster");
       const timerEl = document.getElementById("proj-timer");
       const catEl = document.getElementById("proj-poster-category");
+      const gradeEl = document.getElementById("proj-poster-grade");
       const durEl = document.getElementById("proj-poster-duration");
       const timerViews = {
         digitsEl: document.getElementById("proj-timer-digits"),
@@ -101,6 +103,13 @@
           setPage(projectorPage === "timer" ? "timer" : "poster");
           if (category) {
             catEl.textContent = category.displayLabel;
+            if (category.gradeLabel) {
+              gradeEl.textContent = category.gradeLabel.toUpperCase();
+              gradeEl.classList.remove("hidden");
+            } else {
+              gradeEl.textContent = "";
+              gradeEl.classList.add("hidden");
+            }
             durEl.textContent = `TIME LIMIT: ${category.durationMinutes} MINUTES`;
           }
           if (engine) {
@@ -122,7 +131,15 @@
       });
 
       window.addEventListener("keydown", (e) => {
-        if (e.key === "f" || e.key === "F") {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setPage("poster");
+          if (channel) channel.postMessage({ type: "PROJECTOR_SHOW_POSTER" });
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setPage("timer");
+          if (channel) channel.postMessage({ type: "PROJECTOR_SHOW_TIMER" });
+        } else if (e.key === "f" || e.key === "F") {
           e.preventDefault();
           toggleFullscreen();
         } else if (e.key === " ") {
