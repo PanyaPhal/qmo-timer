@@ -127,6 +127,16 @@ class PosterScreen(QWidget):
         )
         self._root.addWidget(self._category_headline)
 
+        self._root.addSpacing(10)
+
+        # Dynamic Grade Range Subtitle (e.g., "GRADE 1–2")
+        self._grade_label = QLabel("GRADE 1–2")
+        self._grade_label.setAlignment(Qt.AlignCenter)
+        self._grade_label.setStyleSheet(
+            f"color: {POSTER_BLUE_SECONDARY}; background: transparent;"
+        )
+        self._root.addWidget(self._grade_label)
+
         self._root.addSpacing(22)
 
         # Short crisp centered royal blue accent rule
@@ -162,10 +172,16 @@ class PosterScreen(QWidget):
         self._apply_responsive_scale(1440, 900)
 
     def set_category(self, category: CompetitionCategory | str) -> None:
-        """Dynamically update the displayed competition category and duration."""
+        """Dynamically update the displayed competition category, grade range, and duration."""
         resolved = category if isinstance(category, CompetitionCategory) else get_category(category)
         self._category = resolved
         self._category_headline.setText(resolved.display_label)
+        if resolved.grade_label:
+            self._grade_label.setText(resolved.grade_label.upper())
+            self._grade_label.show()
+        else:
+            self._grade_label.setText("")
+            self._grade_label.hide()
         self._duration_label.setText(f"TIME LIMIT: {resolved.duration_minutes} MINUTES")
 
     def _apply_responsive_scale(self, w: int, h: int) -> None:
@@ -211,6 +227,7 @@ class PosterScreen(QWidget):
 
         self._competition_title.setFont(make_font(25, QFont.Bold, 3.8))
         self._category_headline.setFont(make_font(66, QFont.ExtraBold, 5.4))
+        self._grade_label.setFont(make_font(24, QFont.Bold, 3.8))
         self._duration_label.setFont(make_font(20, QFont.Bold, 3.0))
         self._date_label.setFont(make_font(16, QFont.DemiBold, 3.2))
 

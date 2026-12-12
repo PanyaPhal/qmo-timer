@@ -83,63 +83,71 @@ FONT_MONO_CANDIDATES = ("JetBrains Mono", "Liberation Mono", "DejaVu Sans Mono",
 
 @dataclass(frozen=True)
 class CompetitionCategory:
-    """Represents a competition category and its allocated exam duration."""
+    """Represents a competition category, its grade range, and allocated exam duration."""
 
     code: str
     short_label: str
     display_label: str
     duration_minutes: int
+    grade_label: str = ""
 
     @property
     def duration_seconds(self) -> int:
         return self.duration_minutes * 60
 
 
-# Official QMO timing rules:
-# - Category A is the ONLY category with 75 minutes.
-# - Category B, C, D, and all remaining categories automatically receive 90 minutes.
+# Official QMO timing & grade rules:
+# - Category A (Grade 1–2): 75 minutes (only 75-minute category)
+# - Category B–F and all remaining categories: 90 minutes
 CATEGORIES: tuple[CompetitionCategory, ...] = (
     CompetitionCategory(
         code="A",
         short_label="Category A",
         display_label="CATEGORY A",
         duration_minutes=75,
+        grade_label="Grade 1–2",
     ),
     CompetitionCategory(
         code="B",
         short_label="Category B",
         display_label="CATEGORY B",
         duration_minutes=90,
+        grade_label="Grade 3–4",
     ),
     CompetitionCategory(
         code="C",
         short_label="Category C",
         display_label="CATEGORY C",
         duration_minutes=90,
+        grade_label="Grade 5–6",
     ),
     CompetitionCategory(
         code="D",
         short_label="Category D",
         display_label="CATEGORY D",
         duration_minutes=90,
+        grade_label="Grade 7–8",
     ),
     CompetitionCategory(
         code="E",
         short_label="Category E",
         display_label="CATEGORY E",
         duration_minutes=90,
+        grade_label="Grade 9–10",
     ),
     CompetitionCategory(
         code="F",
         short_label="Category F",
         display_label="CATEGORY F",
         duration_minutes=90,
+        grade_label="Grade 11–12",
     ),
     CompetitionCategory(
         code="B-F",
         short_label="Category B–F",
         display_label="CATEGORY B–F",
         duration_minutes=90,
+        grade_label="Grade 3–12",
     ),
 )
 

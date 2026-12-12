@@ -9,13 +9,13 @@
   const CHANNEL_NAME = "qmo-2026-countdown-sync";
 
   const CATEGORIES = [
-    { code: "A", shortLabel: "Category A", displayLabel: "CATEGORY A", durationMinutes: 75 },
-    { code: "B", shortLabel: "Category B", displayLabel: "CATEGORY B", durationMinutes: 90 },
-    { code: "C", shortLabel: "Category C", displayLabel: "CATEGORY C", durationMinutes: 90 },
-    { code: "D", shortLabel: "Category D", displayLabel: "CATEGORY D", durationMinutes: 90 },
-    { code: "E", shortLabel: "Category E", displayLabel: "CATEGORY E", durationMinutes: 90 },
-    { code: "F", shortLabel: "Category F", displayLabel: "CATEGORY F", durationMinutes: 90 },
-    { code: "B-F", shortLabel: "Category B–F", displayLabel: "CATEGORY B–F", durationMinutes: 90 },
+    { code: "A", shortLabel: "Category A", gradeLabel: "Grade 1–2", displayLabel: "CATEGORY A", durationMinutes: 75 },
+    { code: "B", shortLabel: "Category B", gradeLabel: "Grade 3–4", displayLabel: "CATEGORY B", durationMinutes: 90 },
+    { code: "C", shortLabel: "Category C", gradeLabel: "Grade 5–6", displayLabel: "CATEGORY C", durationMinutes: 90 },
+    { code: "D", shortLabel: "Category D", gradeLabel: "Grade 7–8", displayLabel: "CATEGORY D", durationMinutes: 90 },
+    { code: "E", shortLabel: "Category E", gradeLabel: "Grade 9–10", displayLabel: "CATEGORY E", durationMinutes: 90 },
+    { code: "F", shortLabel: "Category F", gradeLabel: "Grade 11–12", displayLabel: "CATEGORY F", durationMinutes: 90 },
+    { code: "B-F", shortLabel: "Category B–F", gradeLabel: "Grade 3–12", displayLabel: "CATEGORY B–F", durationMinutes: 90 },
   ];
 
   function resolveCategory(codeOrObj) {
@@ -39,6 +39,7 @@
     return {
       code: cleaned,
       shortLabel: `Category ${cleaned}`,
+      gradeLabel: "",
       displayLabel: `CATEGORY ${cleaned}`,
       durationMinutes,
     };

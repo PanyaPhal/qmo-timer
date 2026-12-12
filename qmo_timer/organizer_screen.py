@@ -308,7 +308,8 @@ class OrganizerScreen(QWidget):
         cat_grid = QGridLayout()
         cat_grid.setSpacing(10)
         for idx, cat in enumerate(CATEGORIES):
-            btn = QPushButton(f"{cat.short_label}   —   {cat.duration_minutes} min")
+            grade_part = f" ({cat.grade_label})" if cat.grade_label else ""
+            btn = QPushButton(f"{cat.short_label}{grade_part}   —   {cat.duration_minutes} min")
             btn.setObjectName("CategoryBtn")
             btn.setCheckable(True)
             btn.setCursor(Qt.PointingHandCursor)
@@ -598,13 +599,14 @@ class OrganizerScreen(QWidget):
             btn.setChecked(code == cat.code)
 
         # Mirror preview readout
+        grade_suffix = f" ({cat.grade_label.upper()})" if cat.grade_label else ""
         if is_test:
             self._mirror_mode_label.setText("TEST MODE  (COMPETITION SAFE)")
             self._mirror_mode_label.setStyleSheet(
                 "color: #38BDF8; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; background: transparent;"
             )
             self._mirror_cat_label.setText(
-                f"10-SECOND TEST  ·  Saved: {cat.display_label} ({cat.duration_minutes}m)"
+                f"10-SECOND TEST  ·  Saved: {cat.display_label}{grade_suffix} ({cat.duration_minutes}m)"
             )
         else:
             self._mirror_mode_label.setText("OFFICIAL COMPETITION")
@@ -612,7 +614,7 @@ class OrganizerScreen(QWidget):
                 "color: #EBC35B; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; background: transparent;"
             )
             self._mirror_cat_label.setText(
-                f"{cat.display_label}  ·  {cat.duration_minutes} MINUTES"
+                f"{cat.display_label}{grade_suffix}  ·  {cat.duration_minutes} MINUTES"
             )
 
         state_names = {

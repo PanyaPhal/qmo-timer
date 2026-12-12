@@ -147,6 +147,7 @@
   const showTimerBtn = document.getElementById("show-timer-btn");
 
   const posterCategoryEl = document.getElementById("poster-category");
+  const posterGradeEl = document.getElementById("poster-grade");
   const posterDurationEl = document.getElementById("poster-duration");
 
   const timerElements = {
@@ -200,7 +201,8 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cat-btn";
-    btn.textContent = `${cat.shortLabel}  —  ${cat.durationMinutes} min`;
+    const gradePart = cat.gradeLabel ? ` (${cat.gradeLabel})` : "";
+    btn.textContent = `${cat.shortLabel}${gradePart}  —  ${cat.durationMinutes} min`;
     btn.addEventListener("click", () => selectCategory(cat));
     categoryGrid.appendChild(btn);
     categoryButtons.set(cat.code, btn);
@@ -217,6 +219,13 @@
 
   function updatePosterLabels() {
     posterCategoryEl.textContent = selectedCategory.displayLabel;
+    if (selectedCategory.gradeLabel) {
+      posterGradeEl.textContent = selectedCategory.gradeLabel.toUpperCase();
+      posterGradeEl.classList.remove("hidden");
+    } else {
+      posterGradeEl.textContent = "";
+      posterGradeEl.classList.add("hidden");
+    }
     posterDurationEl.textContent = `TIME LIMIT: ${selectedCategory.durationMinutes} MINUTES`;
   }
 
@@ -425,9 +434,12 @@
       : "OFFICIAL COMPETITION";
     mirrorModeEl.classList.toggle("test", isTestMode);
 
+    const gradeSuffix = selectedCategory.gradeLabel
+      ? ` (${selectedCategory.gradeLabel.toUpperCase()})`
+      : "";
     mirrorCategoryEl.textContent = isTestMode
-      ? `10-SECOND TEST  ·  Saved: ${selectedCategory.displayLabel} (${selectedCategory.durationMinutes}m)`
-      : `${selectedCategory.displayLabel}  ·  ${selectedCategory.durationMinutes} MINUTES`;
+      ? `10-SECOND TEST  ·  Saved: ${selectedCategory.displayLabel}${gradeSuffix} (${selectedCategory.durationMinutes}m)`
+      : `${selectedCategory.displayLabel}${gradeSuffix}  ·  ${selectedCategory.durationMinutes} MINUTES`;
 
     const pillLabels = {
       IDLE: "READY",
