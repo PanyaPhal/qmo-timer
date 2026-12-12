@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QMO 2026 — Participant Projector Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Montserrat:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="web/styles.css" />
+</head>
+<body>
+  <!-- Participant-Only Poster View -->
+  <section id="proj-poster" class="page poster-page active" aria-label="Competition Poster">
+    <div class="poster-logo-header">
+      <div class="poster-logos-row">
+        <img
+          src="assets/jcl_logo.jpg"
+          alt="Junior Challenge League"
+          class="poster-logo-side"
+          data-enhance-logo
+        />
+        <div class="poster-vdivider" aria-hidden="true"></div>
+        <img
+          src="assets/qmo_logo.png"
+          alt="Quantum Mathematics Olympiad"
+          class="poster-logo-center"
+          data-enhance-logo
+        />
+        <div class="poster-vdivider" aria-hidden="true"></div>
+        <img
+          src="assets/dmu_cambodia_logo.png"
+          alt="De Montfort University Cambodia"
+          class="poster-logo-side"
+          data-enhance-logo
+        />
+      </div>
+      <div class="poster-hdivider" aria-hidden="true"></div>
+    </div>
+
+    <div class="poster-main">
+      <div class="poster-title">QUANTUM MATHEMATICS OLYMPIAD 2026</div>
+      <div id="proj-poster-category" class="poster-category">CATEGORY A</div>
+      <div class="poster-accent-rule" aria-hidden="true"></div>
+      <div id="proj-poster-duration" class="poster-duration">TIME LIMIT: 75 MINUTES</div>
+      <div class="poster-date">13 DECEMBER 2026</div>
+    </div>
+  </section>
+
+  <!-- Participant-Only Minimalist Timer View -->
+  <section id="proj-timer" class="page timer-page" aria-label="Countdown Timer">
+    <div class="timer-stage">
+      <div id="proj-timer-digits" class="timer-digits">01:15:00</div>
+      <div class="timer-progress-track">
+        <div id="proj-timer-progress-fill" class="timer-progress-fill"></div>
+      </div>
+      <div class="timer-silence-text">Please remain silent during the test</div>
+      <div id="proj-timer-paused" class="timer-paused-text" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <script src="web/shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const { CHANNEL_NAME, enhanceAllLogos, renderTimerView, toggleFullscreen } = window.QMOShared;
+
+      const posterEl = document.getElementById("proj-poster");
+      const timerEl = document.getElementById("proj-timer");
+      const catEl = document.getElementById("proj-poster-category");
+      const durEl = document.getElementById("proj-poster-duration");
+      const timerViews = {
+        digitsEl: document.getElementById("proj-timer-digits"),
+        progressFillEl: document.getElementById("proj-timer-progress-fill"),
+        pausedEl: document.getElementById("proj-timer-paused"),
+      };
+
+      let latestEngine = {
+        state: "IDLE",
+        totalSeconds: 75 * 60,
+        remainingSeconds: 75 * 60,
+        endWallMs: null,
+      };
+      let localEndPerfMs = null;
+
+      const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      function setPage(page) {
+        posterEl.classList.toggle("active", page === "poster");
+        timerEl.classList.toggle("active", page === "timer");
+      }
+
+      if (channel) {
+        channel.addEventListener("message", (event) => {
+          const msg = event.data;
+          if (!msg || msg.type !== "STATE_SYNC") return;
+          const { projectorPage, category, engine } = msg.payload;
+          setPage(projectorPage === "timer" ? "timer" : "poster");
+          if (category) {
+            catEl.textContent = category.displayLabel;
+            durEl.textContent = `TIME LIMIT: ${category.durationMinutes} MINUTES`;
+          }
+          if (engine) {
+            latestEngine = engine;
+            if (engine.state === "RUNNING" && engine.endWallMs) {
+              const remMs = Math.max(0, engine.endWallMs - Date.now());
+              localEndPerfMs = performance.now() + remMs;
+            } else {
+              localEndPerfMs = null;
+            }
+          }
+        });
+        channel.postMessage({ type: "PROJECTOR_READY" });
+      }
+
+      posterEl.addEventListener("click", () => {
+        setPage("timer");
+        if (channel) channel.postMessage({ type: "PROJECTOR_POSTER_CLICKED" });
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "f" || e.key === "F") {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          if (posterEl.classList.contains("active")) {
+            setPage("timer");
+            if (channel) channel.postMessage({ type: "PROJECTOR_POSTER_CLICKED" });
+          } else if (channel) {
+            channel.postMessage({ type: "PROJECTOR_SHORTCUT_PLAY_PAUSE" });
+          }
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (channel) channel.postMessage({ type: "PROJECTOR_CLOSED" });
+      });
+
+      function tick() {
+        let snap = { ...latestEngine };
+        if (snap.state === "RUNNING" && localEndPerfMs !== null) {
+          const rem = (localEndPerfMs - performance.now()) / 1000;
+          if (rem <= 0) {
+            snap.remainingSeconds = 0;
+            snap.state = "FINISHED";
+          } else {
+            snap.remainingSeconds = rem;
+          }
+        }
+        renderTimerView(timerViews, snap);
+        requestAnimationFrame(tick);
+      }
+
+      enhanceAllLogos();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QMO 2026 — Competition Poster &amp; Countdown Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Montserrat:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="web/styles.css" />
+</head>
+<body>
+  <!-- ==================================================================
+       PAGE 1: ORGANIZER SETUP & LIVE CONTROL CONSOLE
+       ================================================================== -->
+  <section id="page-organizer" class="page organizer-page active" aria-label="Organizer Setup">
+    <header class="org-header">
+      <div class="org-brand">
+        <img
+          src="assets/qmo_logo.png"
+          alt="QMO Logo"
+          class="org-brand-logo"
+          data-enhance-logo
+        />
+        <div>
+          <div class="org-title">QUANTUM MATHEMATICS OLYMPIAD 2026</div>
+          <div class="org-subtitle">Organizer Setup &amp; Live Countdown Control</div>
+        </div>
+      </div>
+
+      <div class="org-header-actions">
+        <button id="open-projector-btn" type="button" class="btn btn-secondary">
+          Open Projector Window
+        </button>
+        <button id="fullscreen-btn" type="button" class="btn btn-secondary">
+          Fullscreen (F)
+        </button>
+      </div>
+    </header>
+
+    <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite">
+      Ready — select a competition category and click Continue to Poster.
+    </div>
+
+    <div class="org-columns">
+      <!-- Left Column: Category Selection + Continue to Poster + Test Timer -->
+      <div class="org-card">
+        <h2 class="card-heading">1. Select Competition Category</h2>
+        <p class="card-desc">
+          Time limits are assigned automatically: Category A receives 75 minutes;
+          Category B and all other categories receive 90 minutes.
+        </p>
+
+        <div id="category-grid" class="category-grid"></div>
+
+        <div class="custom-cat-row">
+          <input
+            id="custom-cat-input"
+            type="text"
+            class="custom-cat-input"
+            placeholder="Other category (e.g., G or Open) — auto 90 min"
+            aria-label="Custom category name"
+          />
+          <button id="custom-cat-btn" type="button" class="btn btn-secondary">Select</button>
+        </div>
+
+        <button id="continue-poster-btn" type="button" class="btn btn-primary large">
+          Continue to Poster &nbsp;→
+        </button>
+
+        <div class="test-card">
+          <div class="test-card-title">Test Timer (10-Second Verification)</div>
+          <p class="test-card-desc">
+            Verify the countdown animation, red 10-second alert, progress bar, and "Times Up!"
+            screen. Completely isolated from your selected competition category.
+          </p>
+          <div class="test-btn-row">
+            <button id="test-timer-btn" type="button" class="btn btn-test">
+              Test Timer (10s)
+            </button>
+            <button id="exit-test-btn" type="button" class="btn btn-secondary hidden">
+              Exit Test Mode
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Countdown Control Deck -->
+      <div class="org-card">
+        <h2 class="card-heading">2. Live Countdown Control Deck</h2>
+
+        <div class="mirror-box">
+          <div class="mirror-top">
+            <span id="mirror-mode" class="mirror-mode">OFFICIAL COMPETITION</span>
+            <span id="mirror-pill" class="mirror-pill">READY</span>
+          </div>
+          <div id="mirror-category" class="mirror-category">CATEGORY A · 75 MINUTES</div>
+          <div id="mirror-digits" class="mirror-digits">01:15:00</div>
+          <div class="mirror-progress-track">
+            <div id="mirror-progress-fill" class="mirror-progress-fill"></div>
+          </div>
+          <div id="mirror-status-sub" class="mirror-status-sub">
+            Single-Screen Mode · Organizer Setup
+          </div>
+        </div>
+
+        <div class="control-grid">
+          <button id="play-btn" type="button" class="btn btn-primary">▶&nbsp; Play (Start)</button>
+          <button id="pause-btn" type="button" class="btn btn-secondary" disabled>Pause</button>
+          <button id="resume-btn" type="button" class="btn btn-primary" disabled>Resume</button>
+          <button id="reset-btn" type="button" class="btn btn-danger" disabled>Reset</button>
+          <button id="show-poster-btn" type="button" class="btn btn-secondary">
+            Show Poster Screen
+          </button>
+          <button id="show-timer-btn" type="button" class="btn btn-secondary">
+            Show Timer Screen
+          </button>
+        </div>
+
+        <div class="shortcuts-box">
+          <div class="shortcuts-title">Keyboard Shortcuts</div>
+          <div class="shortcuts-text">
+            Space: Play / Pause / Resume &nbsp;·&nbsp; R: Reset (with confirmation)<br />
+            Esc: Exit Fullscreen / Return to Organizer &nbsp;·&nbsp; F: Fullscreen
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       PAGE 2: PARTICIPANT POSTER (Pure White, All 3 Logos, Blue Typography)
+       ================================================================== -->
+  <section id="page-poster" class="page poster-page" aria-label="Competition Poster">
+    <div class="poster-logo-header">
+      <div class="poster-logos-row">
+        <img
+          src="assets/jcl_logo.jpg"
+          alt="Junior Challenge League"
+          class="poster-logo-side"
+          data-enhance-logo
+        />
+        <div class="poster-vdivider" aria-hidden="true"></div>
+        <img
+          src="assets/qmo_logo.png"
+          alt="Quantum Mathematics Olympiad"
+          class="poster-logo-center"
+          data-enhance-logo
+        />
+        <div class="poster-vdivider" aria-hidden="true"></div>
+        <img
+          src="assets/dmu_cambodia_logo.png"
+          alt="De Montfort University Cambodia"
+          class="poster-logo-side"
+          data-enhance-logo
+        />
+      </div>
+      <div class="poster-hdivider" aria-hidden="true"></div>
+    </div>
+
+    <div class="poster-main">
+      <div class="poster-title">QUANTUM MATHEMATICS OLYMPIAD 2026</div>
+      <div id="poster-category" class="poster-category">CATEGORY A</div>
+      <div class="poster-accent-rule" aria-hidden="true"></div>
+      <div id="poster-duration" class="poster-duration">TIME LIMIT: 75 MINUTES</div>
+      <div class="poster-date">13 DECEMBER 2026</div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       PAGE 3: MINIMALIST PARTICIPANT TIMER (Pure White, Blue Text, Zero Controls)
+       ================================================================== -->
+  <section id="page-timer" class="page timer-page" aria-label="Countdown Timer">
+    <div class="timer-stage">
+      <div id="timer-digits" class="timer-digits">01:15:00</div>
+      <div class="timer-progress-track">
+        <div id="timer-progress-fill" class="timer-progress-fill"></div>
+      </div>
+      <div class="timer-silence-text">Please remain silent during the test</div>
+      <div id="timer-paused" class="timer-paused-text" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+      <p id="modal-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="modal-confirm-btn" type="button" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="web/shared.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>

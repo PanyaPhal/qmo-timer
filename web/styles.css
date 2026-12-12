@@ -1,0 +1,749 @@
+/* QMO 2026 Competition Poster & Interactive Countdown Timer — Web App Styles */
+
+:root {
+  /* Poster & Minimalist Timer Palette */
+  --pure-white: #ffffff;
+  --blue-primary: #00327d;
+  --blue-primary-hover: #0b4399;
+  --blue-secondary: #164a96;
+  --blue-muted: #4a74b5;
+  --blue-border: #bfd2ec;
+  --track-blue: #dce6f5;
+  --red-alert: #dc2626;
+  --paused-amber: #b45309;
+
+  /* Organizer Console Palette */
+  --org-bg: #f6f8fc;
+  --org-card: #ffffff;
+  --org-border: #d8e2f0;
+  --org-text: #0f2347;
+  --org-text-soft: #4a5e80;
+  --test-accent: #0284c7;
+  --test-accent-hover: #0369a1;
+  --test-tint: #e0f2fe;
+  --test-border: #7dd3fc;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-text: #065f46;
+  --warn-bg: #fef3c7;
+  --warn-border: #fcd34d;
+  --warn-text: #92400e;
+  --danger-text: #b91c1c;
+
+  /* Mirror Dark Preview Palette */
+  --mirror-bg: #080e23;
+  --mirror-track: #1a2340;
+  --mirror-gold: #ebc35b;
+  --mirror-cyan: #38bdf8;
+
+  /* Typography */
+  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Liberation Mono", "Fira Code", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--pure-white);
+  color: var(--org-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* ---------------- Page Stack & Smooth Fade Transitions ---------------- */
+
+.page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.34s;
+}
+
+.page.active {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* ======================================================================
+   PAGE 1: ORGANIZER CONSOLE
+   ====================================================================== */
+
+.organizer-page {
+  background-color: var(--org-bg);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2.4vh, 28px) clamp(18px, 3vw, 40px);
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.org-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--org-border);
+}
+
+.org-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.org-brand-logo {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.org-title {
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 800;
+  color: var(--blue-primary);
+  letter-spacing: 0.4px;
+}
+
+.org-subtitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--org-text-soft);
+  margin-top: 2px;
+}
+
+.org-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.feedback-banner {
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.feedback-banner.warning {
+  background-color: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.org-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 960px) {
+  .org-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.org-card {
+  background-color: var(--org-card);
+  border: 1px solid var(--org-border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.card-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--org-text);
+}
+
+.card-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--org-text-soft);
+}
+
+/* Category Selection Grid */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cat-btn {
+  appearance: none;
+  background: #ffffff;
+  color: var(--org-text);
+  border: 1.5px solid var(--org-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.cat-btn:hover {
+  border-color: var(--blue-primary);
+  background-color: #f2f6fc;
+}
+
+.cat-btn.selected {
+  background-color: var(--blue-primary);
+  color: #ffffff;
+  border-color: var(--blue-primary);
+}
+
+.custom-cat-row {
+  display: flex;
+  gap: 8px;
+}
+
+.custom-cat-input {
+  flex: 1;
+  background: #ffffff;
+  color: var(--org-text);
+  border: 1.5px solid var(--org-border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+
+.custom-cat-input:focus {
+  border-color: var(--blue-primary);
+}
+
+/* Buttons */
+
+.btn {
+  appearance: none;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 11px 18px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn-primary {
+  background-color: var(--blue-primary);
+  color: #ffffff;
+  border: 1.5px solid var(--blue-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--blue-primary-hover);
+  border-color: var(--blue-primary-hover);
+}
+
+.btn-primary.large {
+  width: 100%;
+  padding: 14px 24px;
+  font-size: 15px;
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: var(--org-text);
+  border: 1.5px solid var(--org-border);
+  font-weight: 600;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--blue-primary);
+  background-color: #f2f6fc;
+}
+
+.btn-danger {
+  background-color: #ffffff;
+  color: var(--danger-text);
+  border: 1.5px solid #fecaca;
+  font-weight: 600;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #fef2f2;
+  border-color: #ef4444;
+}
+
+.btn-test {
+  background-color: var(--test-accent);
+  color: #ffffff;
+  border: 1.5px solid var(--test-accent);
+}
+
+.btn-test:hover:not(:disabled) {
+  background-color: var(--test-accent-hover);
+  border-color: var(--test-accent-hover);
+}
+
+/* Test Timer Card */
+
+.test-card {
+  margin-top: auto;
+  background-color: var(--test-tint);
+  border: 1px solid var(--test-border);
+  border-radius: 12px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.test-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.test-card-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #0c4a6e;
+}
+
+.test-btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Live Countdown Control Deck Mirror */
+
+.mirror-box {
+  background-color: var(--mirror-bg);
+  border-radius: 12px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mirror-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mirror-mode {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--mirror-gold);
+}
+
+.mirror-mode.test {
+  color: var(--mirror-cyan);
+}
+
+.mirror-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  color: #d8e0f0;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mirror-pill.running {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.22);
+}
+
+.mirror-pill.paused {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.24);
+}
+
+.mirror-pill.finished {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.28);
+}
+
+.mirror-category {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d8e0f0;
+}
+
+.mirror-digits {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size: clamp(34px, 3.8vw, 52px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+  padding: 4px 0;
+}
+
+.mirror-digits.alert {
+  color: #ef4444;
+}
+
+.mirror-digits.times-up {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  color: #ef4444;
+}
+
+.mirror-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--mirror-track);
+  overflow: hidden;
+}
+
+.mirror-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--mirror-gold);
+  transform-origin: left center;
+}
+
+.mirror-progress-fill.test {
+  background-color: var(--mirror-cyan);
+}
+
+.mirror-status-sub {
+  text-align: center;
+  font-size: 11.5px;
+  color: #8e9bb8;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shortcuts-box {
+  margin-top: auto;
+  background-color: var(--org-bg);
+  border: 1px solid var(--org-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+
+.shortcuts-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--org-text);
+  margin-bottom: 4px;
+}
+
+.shortcuts-text {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--org-text-soft);
+}
+
+/* ======================================================================
+   PAGE 2: PARTICIPANT POSTER (Pure White, All 3 Logos, Blue Typography)
+   ====================================================================== */
+
+.poster-page {
+  background-color: var(--pure-white);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(28px, 6vh, 68px) clamp(28px, 6vw, 88px);
+}
+
+.poster-logo-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 3vh, 32px);
+}
+
+.poster-logos-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 40px);
+  width: 100%;
+}
+
+.poster-logo-side {
+  height: clamp(54px, 12.5vh, 138px);
+  max-width: 26vw;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.poster-logo-center {
+  height: clamp(80px, 17.5vh, 196px);
+  max-width: 30vw;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.poster-vdivider {
+  width: 1px;
+  height: clamp(42px, 9.5vh, 108px);
+  background-color: var(--blue-border);
+  flex-shrink: 0;
+}
+
+.poster-hdivider {
+  width: min(78vw, 1080px);
+  height: 1px;
+  background-color: var(--blue-border);
+}
+
+.poster-main {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: clamp(12px, 3vh, 36px);
+}
+
+.poster-title {
+  color: var(--blue-secondary);
+  font-size: clamp(18px, 2.4vw, 34px);
+  font-weight: 700;
+  letter-spacing: clamp(2px, 0.35vw, 5px);
+  margin-bottom: clamp(18px, 3.2vh, 34px);
+}
+
+.poster-category {
+  color: var(--blue-primary);
+  font-size: clamp(44px, 6.8vw, 94px);
+  font-weight: 800;
+  letter-spacing: clamp(3px, 0.45vw, 7px);
+  line-height: 1.05;
+  margin-bottom: clamp(18px, 2.8vh, 28px);
+}
+
+.poster-accent-rule {
+  width: clamp(68px, 7.5vw, 118px);
+  height: 3px;
+  background-color: var(--blue-primary);
+  margin-bottom: clamp(18px, 3vh, 30px);
+}
+
+.poster-duration {
+  color: var(--blue-primary);
+  font-size: clamp(16px, 2vw, 28px);
+  font-weight: 700;
+  letter-spacing: clamp(1.8px, 0.28vw, 4px);
+  margin-bottom: clamp(14px, 2.2vh, 22px);
+}
+
+.poster-date {
+  color: var(--blue-secondary);
+  font-size: clamp(14px, 1.55vw, 22px);
+  font-weight: 600;
+  letter-spacing: clamp(2px, 0.3vw, 4.2px);
+  text-align: center;
+}
+
+/* ======================================================================
+   PAGE 3: MINIMALIST PARTICIPANT TIMER (Pure White, Blue Text, Only 3 Elements + Paused)
+   ====================================================================== */
+
+.timer-page {
+  background-color: var(--pure-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(32px, 6vh, 72px) clamp(36px, 9vw, 160px);
+}
+
+.timer-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-digits {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 700;
+  color: var(--blue-primary);
+  text-align: center;
+  line-height: 1.05;
+  white-space: nowrap;
+  font-size: min(17.5vw, 35vh);
+  margin-bottom: clamp(24px, 4.4vh, 48px);
+  transition: color 0.18s ease;
+}
+
+.timer-digits.format-mmss {
+  font-size: min(24vw, 37vh);
+}
+
+.timer-digits.alert-red {
+  color: var(--red-alert);
+}
+
+.timer-digits.times-up {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--red-alert);
+  font-size: min(15.5vw, 30vh);
+}
+
+.timer-progress-track {
+  width: 100%;
+  height: clamp(10px, 1.55vh, 18px);
+  border-radius: 999px;
+  background-color: var(--track-blue);
+  overflow: hidden;
+  margin-bottom: clamp(22px, 4vh, 42px);
+}
+
+.timer-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--blue-primary);
+  will-change: width;
+}
+
+.timer-silence-text {
+  color: var(--blue-secondary);
+  font-size: clamp(15px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.timer-paused-text {
+  color: var(--paused-amber);
+  font-size: clamp(14px, 1.8vw, 25px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  height: clamp(24px, 3.6vh, 40px);
+  margin-top: clamp(12px, 2vh, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ======================================================================
+   CONFIRMATION MODAL (Clean Non-Intrusive Dialog)
+   ====================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 35, 71, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.modal-dialog {
+  background: #ffffff;
+  border: 1px solid var(--org-border);
+  border-radius: 14px;
+  max-width: 440px;
+  width: 100%;
+  padding: 24px 26px;
+  box-shadow: 0 20px 50px rgba(8, 14, 35, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--org-text);
+}
+
+.modal-message {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--org-text-soft);
+  white-space: pre-line;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hidden {
+  display: none !important;
+}
