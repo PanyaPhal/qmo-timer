@@ -7,7 +7,6 @@
 
   const {
     TEST_DURATION_SECONDS,
-    CHANNEL_NAME,
     CATEGORIES,
     resolveCategory,
     formatTime,
@@ -106,11 +105,7 @@
   const testEngine = new CountdownEngine(TEST_DURATION_SECONDS);
   let isTestMode = false;
   let currentPage = "organizer"; // organizer | poster | timer
-  let projectorPage = "poster";  // poster | timer
-  let projectorWindow = null;
   let modalResolver = null;
-
-  const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
 
   function activeEngine() {
     return isTestMode ? testEngine : competitionEngine;
@@ -119,10 +114,6 @@
   function isCompetitionActive() {
     competitionEngine.sync();
     return !isTestMode && (competitionEngine.state === "RUNNING" || competitionEngine.state === "PAUSED");
-  }
-
-  function isProjectorOpen() {
-    return projectorWindow !== null && !projectorWindow.closed;
   }
 
   // ---- DOM References ----
@@ -229,20 +220,6 @@
     posterDurationEl.textContent = `TIME LIMIT: ${selectedCategory.durationMinutes} MINUTES`;
   }
 
-  function broadcastState() {
-    if (!channel) return;
-    const snap = activeEngine().snapshot();
-    channel.postMessage({
-      type: "STATE_SYNC",
-      payload: {
-        projectorPage,
-        category: selectedCategory,
-        isTestMode,
-        engine: snap,
-      },
-    });
-  }
-
   // ---- Organizer Actions ----
   async function selectCategory(codeOrObj) {
     const resolved = resolveCategory(codeOrObj);
@@ -275,7 +252,6 @@
       `Selected ${resolved.displayLabel} — automatically assigned ${resolved.durationMinutes} minutes (${formatted}).`
     );
     syncUI();
-    broadcastState();
   }
 
   function goToPoster() {
@@ -284,15 +260,19 @@
       isTestMode = false;
     }
     updatePosterLabels();
-    if (isProjectorOpen()) {
-      projectorPage = "poster";
-      setFeedback(
-        `Projector now displaying Poster for ${selectedCategory.displayLabel} (${selectedCategory.durationMinutes} minutes).`
-      );
-      syncUI();
-      broadcastState();
+    setLocalPage("poster");
+  }
+
+  function openProjectorView() {
+    // Open cleanly on the SAME web page (no separate browser popup window)
+    if (isTestMode) {
+      setLocalPage("timer");
     } else {
+      updatePosterLabels();
       setLocalPage("poster");
+    }
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
     }
   }
 
@@ -304,32 +284,15 @@
     }
     const snap = competitionEngine.snapshot();
     const formatted = formatTime(snap.remainingSeconds, snap.totalSeconds, snap.state);
-
-    if (isProjectorOpen()) {
-      projectorPage = "timer";
-      setFeedback(
-        `Timer ready on Projector — ${selectedCategory.displayLabel} (${formatted}). Press Play (Start) to begin.`
-      );
-      syncUI();
-      broadcastState();
-    } else {
-      setLocalPage("timer");
-      setFeedback(
-        `Timer ready — ${selectedCategory.displayLabel} (${formatted}). Press Play (Start) or Space to begin.`
-      );
-    }
+    setLocalPage("timer");
+    setFeedback(
+      `Timer ready — ${selectedCategory.displayLabel} (${formatted}). Press Play (Start) or Space to begin.`
+    );
   }
 
   function showTimerScreen() {
     // Manual start: preserve exact current state without starting/restarting
-    if (isProjectorOpen()) {
-      projectorPage = "timer";
-      setFeedback("Projector switched to Countdown Timer screen.");
-      syncUI();
-      broadcastState();
-    } else {
-      setLocalPage("timer");
-    }
+    setLocalPage("timer");
   }
 
   function goToOrganizer() {
@@ -341,40 +304,29 @@
       );
     }
     setLocalPage("organizer");
-    broadcastState();
   }
 
   function openTestTimer() {
     // Manual start: isolated 10-second timer starts at 00:10 (100%, IDLE)
     isTestMode = true;
     testEngine.setDuration(TEST_DURATION_SECONDS);
-    if (isProjectorOpen()) {
-      projectorPage = "timer";
-    } else {
-      setLocalPage("timer");
-    }
+    setLocalPage("timer");
     setFeedback(
-      `Test Timer ready (00:10, 100%) — press Play (Start) to begin. Saved ${selectedCategory.displayLabel} (${selectedCategory.durationMinutes} min) is unaffected.`,
+      `Test Timer ready (00:10, 100%) — press Play (Start) or Space to begin. Saved ${selectedCategory.displayLabel} (${selectedCategory.durationMinutes} min) is unaffected.`,
       true
     );
     syncUI();
-    broadcastState();
   }
 
   function exitTestMode() {
     if (!isTestMode) return;
     testEngine.reset();
     isTestMode = false;
-    if (isProjectorOpen()) {
-      projectorPage = "poster";
-    } else {
-      setLocalPage("organizer");
-    }
+    setLocalPage("organizer");
     setFeedback(
       `Test Mode closed — ${selectedCategory.displayLabel} (${selectedCategory.durationMinutes} min) restored untouched.`
     );
     syncUI();
-    broadcastState();
   }
 
   function playTimer() {
@@ -385,11 +337,7 @@
       setFeedback(
         `Countdown started for ${label} (${formatTime(snap.remainingSeconds, snap.totalSeconds, snap.state)}).`
       );
-      if (isProjectorOpen()) {
-        projectorPage = "timer";
-      }
       syncUI();
-      broadcastState();
     }
   }
 
@@ -402,7 +350,6 @@
         true
       );
       syncUI();
-      broadcastState();
     }
   }
 
@@ -414,7 +361,6 @@
         `Countdown resumed from ${formatTime(snap.remainingSeconds, snap.totalSeconds, snap.state)}.`
       );
       syncUI();
-      broadcastState();
     }
   }
 
@@ -435,7 +381,6 @@
     eng.sync();
     if (eng.state === "IDLE") {
       syncUI();
-      broadcastState();
       return;
     }
 
@@ -458,69 +403,10 @@
     setFeedback(`Reset ${label} back to ${fullStr} (100% — ready to start).`);
     // Strictly stays on the current Timer screen — NEVER navigates back to Organizer!
     syncUI();
-    broadcastState();
-  }
-
-  // ---- Dual-Window Projector Management ----
-  function toggleProjectorWindow() {
-    if (isProjectorOpen()) {
-      projectorWindow.close();
-      projectorWindow = null;
-      setFeedback("Projector Window closed — returned to Single-Screen mode.");
-      syncUI();
-      return;
-    }
-
-    const win = window.open(
-      "projector.html",
-      "qmo_2026_projector",
-      "popup=yes,width=1280,height=720,menubar=no,toolbar=no,location=no,status=no"
-    );
-    if (!win) {
-      setFeedback(
-        "Popup was blocked by your browser — allow popups for this site to open the Projector Window.",
-        true
-      );
-      return;
-    }
-
-    projectorWindow = win;
-    projectorPage = currentPage === "timer" ? "timer" : "poster";
-    setLocalPage("organizer");
-    setFeedback(
-      "Projector Window opened! Drag it to your projector display and press F for fullscreen."
-    );
-    syncUI();
-    setTimeout(broadcastState, 250);
-  }
-
-  if (channel) {
-    channel.addEventListener("message", (event) => {
-      const msg = event.data;
-      if (!msg || !msg.type) return;
-      if (msg.type === "PROJECTOR_READY") {
-        broadcastState();
-        syncUI();
-      } else if (msg.type === "PROJECTOR_POSTER_CLICKED") {
-        openTimerFromPoster();
-      } else if (msg.type === "PROJECTOR_CLOSED") {
-        projectorWindow = null;
-        setFeedback("Projector Window closed — returned to Single-Screen mode.");
-        syncUI();
-      } else if (msg.type === "PROJECTOR_SHORTCUT_PLAY_PAUSE") {
-        togglePlayPauseResume();
-      }
-    });
   }
 
   // ---- UI Synchronization & 60 FPS Render Loop ----
   function syncUI() {
-    const projOpen = isProjectorOpen();
-    openProjectorBtn.textContent = projOpen ? "Close Projector Window" : "Open Projector Window";
-    continuePosterBtn.textContent = projOpen
-      ? "Send Poster to Projector  →"
-      : "Continue to Poster  →";
-
     // Highlight active category button
     categoryButtons.forEach((btn, code) => {
       btn.classList.toggle("selected", code === selectedCategory.code);
@@ -570,24 +456,14 @@
     mirrorProgressFill.style.width = `${(progress * 100).toFixed(3)}%`;
     mirrorProgressFill.classList.toggle("test", isTestMode);
 
-    if (projOpen) {
-      const viewLabel =
-        projectorPage === "poster"
-          ? `Poster (${selectedCategory.displayLabel})`
-          : isTestMode
-          ? "Timer (10s Test Mode)"
-          : `Timer (${selectedCategory.displayLabel})`;
-      mirrorStatusSub.textContent = `Projector Window: ${viewLabel}`;
-    } else {
-      const pageMap = {
-        organizer: "Organizer Setup",
-        poster: `Poster (${selectedCategory.displayLabel})`,
-        timer: isTestMode
-          ? "Timer (10s Test Mode)"
-          : `Timer (${selectedCategory.displayLabel})`,
-      };
-      mirrorStatusSub.textContent = `Single-Screen Mode  ·  ${pageMap[currentPage]}`;
-    }
+    const pageMap = {
+      organizer: "Organizer Setup",
+      poster: `Poster (${selectedCategory.displayLabel})`,
+      timer: isTestMode
+        ? "Timer (10s Test Mode)"
+        : `Timer (${selectedCategory.displayLabel})`,
+    };
+    mirrorStatusSub.textContent = `Current View  ·  ${pageMap[currentPage]}`;
 
     // Button enabled states
     playBtn.disabled = !(state === "IDLE" || state === "FINISHED");
@@ -597,16 +473,9 @@
     exitTestBtn.classList.toggle("hidden", !isTestMode);
   }
 
-  let lastStateForBroadcast = "IDLE";
   function frameLoop() {
-    const eng = activeEngine();
-    const prev = eng.state;
-    eng.sync();
+    activeEngine().sync();
     syncUI();
-    if (eng.state !== prev || eng.state !== lastStateForBroadcast) {
-      lastStateForBroadcast = eng.state;
-      broadcastState();
-    }
     requestAnimationFrame(frameLoop);
   }
 
@@ -636,7 +505,7 @@
   resumeBtn.addEventListener("click", resumeTimer);
   resetBtn.addEventListener("click", resetTimer);
 
-  openProjectorBtn.addEventListener("click", toggleProjectorWindow);
+  openProjectorBtn.addEventListener("click", openProjectorView);
   fullscreenBtn.addEventListener("click", toggleFullscreen);
 
   pagePoster.addEventListener("click", openTimerFromPoster);
@@ -692,12 +561,6 @@
     } else if (e.key === "Backspace" && currentPage === "timer") {
       e.preventDefault();
       goToOrganizer();
-    }
-  });
-
-  window.addEventListener("beforeunload", () => {
-    if (isProjectorOpen()) {
-      projectorWindow.close();
     }
   });
 
