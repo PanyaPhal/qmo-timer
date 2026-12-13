@@ -329,7 +329,7 @@
     }
 
     const win = window.open(
-      "projector.html?v=5",
+      "projector.html?v=6",
       "qmo_2026_second_monitor",
       "popup=yes,width=1280,height=720,menubar=no,toolbar=no,location=no,status=no"
     );
@@ -669,6 +669,12 @@
   fullscreenBtn.addEventListener("click", toggleFullscreen);
 
   pagePoster.addEventListener("click", openTimerFromPoster);
+
+  pageTimer.addEventListener("click", (e) => {
+    if (e.button !== 0) return;
+    if (modalBackdrop.classList.contains("open")) return;
+    togglePlayPauseResume();
+  });
 
   // Keyboard shortcuts (work smoothly across all pages)
   window.addEventListener("keydown", (e) => {

@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Montserrat:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="web/styles.css?v=5" />
+  <link rel="stylesheet" href="web/styles.css?v=6" />
 </head>
 <body>
   <!-- Participant-Only Poster View -->
@@ -63,7 +63,7 @@
     </div>
   </section>
 
-  <script src="web/shared.js?v=5"></script>
+  <script src="web/shared.js?v=6"></script>
   <script>
     (function () {
       "use strict";
@@ -128,6 +128,11 @@
       posterEl.addEventListener("click", () => {
         setPage("timer");
         if (channel) channel.postMessage({ type: "PROJECTOR_POSTER_CLICKED" });
+      });
+
+      timerEl.addEventListener("click", (e) => {
+        if (e.button !== 0) return;
+        if (channel) channel.postMessage({ type: "PROJECTOR_SHORTCUT_PLAY_PAUSE" });
       });
 
       window.addEventListener("keydown", (e) => {

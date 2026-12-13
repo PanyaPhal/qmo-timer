@@ -45,6 +45,7 @@ class ParticipantWindow(QMainWindow):
 
         self._fade_overlay = FadeOverlay(self._stack)
         self.poster_screen.clicked.connect(self.poster_clicked.emit)
+        self.timer_screen.clicked.connect(self.pause_resume_shortcut.emit)
 
     @property
     def current_page_name(self) -> str:
@@ -196,8 +197,9 @@ class MainWindow(QMainWindow):
         self.organizer_screen.dual_display_toggled.connect(self.toggle_projector_window)
         self.organizer_screen.fullscreen_toggle_requested.connect(self.toggle_fullscreen)
 
-        # Clicking anywhere on the Poster smoothly transitions to Timer and auto-starts
+        # Clicking anywhere on the Poster transitions to Timer; clicking Timer toggles Play/Pause
         self.poster_screen.clicked.connect(self.on_poster_clicked)
+        self.timer_screen.clicked.connect(self.toggle_pause_resume)
 
     # ---- Navigation & Smooth Transitions ----
 

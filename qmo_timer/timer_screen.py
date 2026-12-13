@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter
 from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from .config import (
@@ -37,6 +37,8 @@ class TimerScreen(QWidget):
     4. Subtle "Paused" indicator displayed below only while paused.
     """
 
+    clicked = Signal()
+
     def __init__(
         self,
         session: CompetitionSession,
@@ -49,6 +51,7 @@ class TimerScreen(QWidget):
         self._last_mode_key: tuple[bool, int] = (False, 0)
 
         self.setObjectName("TimerScreen")
+        self.setCursor(Qt.PointingHandCursor)
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setAutoFillBackground(True)
         self.setStyleSheet(f"QWidget#TimerScreen {{ background-color: {TIMER_BG}; }}")
@@ -212,3 +215,10 @@ class TimerScreen(QWidget):
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
         self._apply_responsive_scale(self.width(), self.height())
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if event.button() == Qt.LeftButton:
+            self.clicked.emit()
+            event.accept()
+            return
+        super().mousePressEvent(event)
